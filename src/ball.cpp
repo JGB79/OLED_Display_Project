@@ -32,6 +32,18 @@ int previous_index(int delay){
     return index;
 }
 
+bool ball_collision(){
+    for(int i = 0; i < NUM_OF_BALLS; i++){
+        for (int j = i + 1; j < NUM_OF_BALLS; j++){// Claude says square roots are sluggish and Quake would agree with that
+            int distance_x = abs(Balls[i].position_x - Balls[j].position_x);
+            int distance_y = abs(Balls[i].position_y - Balls[j].position_y);
+            if(pow(R*R,2) >= pow(distance_x, 2)+ pow(distance_y,2)) return true;
+        }
+
+    }
+    return false;
+}
+
 void ball_machine(Adafruit_SSD1306* display_ptr){
     
     for(int i = 0; i < NUM_OF_BALLS; i++){

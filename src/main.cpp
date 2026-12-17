@@ -47,6 +47,8 @@ void loop() {
   display.print(millis() / 1000);
   display.print("s");
   display.drawFastHLine(0, 9, SCREEN_W, SSD1306_WHITE);
+  if(ball_collision()) display.invertDisplay(true);
+  else display.invertDisplay(false);
   ball_machine(&display);
   for(int i = 0; i < 3; i++){
     trail(3, &display, i);

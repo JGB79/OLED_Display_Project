@@ -17,6 +17,7 @@ void ring_buffer_index();
 int previous_index(int delay);
 void ball_machine(Adafruit_SSD1306* display_ptr);
 void trail(int number, Adafruit_SSD1306* display_ptr, int ball);
+bool ball_collision();
 
 struct Ball { //Postion X, Position Y, Speed X, Speed Y
     int position_x;
