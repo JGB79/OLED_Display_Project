@@ -33,23 +33,56 @@ int previous_index(int delay){
 }
 
 bool ball_collision(){
+    bool collision = false;
+
     for(int i = 0; i < NUM_OF_BALLS; i++){
         for (int j = i + 1; j < NUM_OF_BALLS; j++){// Claude says square roots are sluggish and Quake would agree with that
             int distance_x = abs(Balls[i].position_x - Balls[j].position_x);
             int distance_y = abs(Balls[i].position_y - Balls[j].position_y);
-            if(pow(R*R,2) >= pow(distance_x, 2)+ pow(distance_y,2)) return true;
+            int dot = (Balls[i].dx - Balls[j].dx)*(Balls[j].position_x - Balls[i].position_x)+
+                      (Balls[i].dy - Balls[j].dy)*(Balls[j].position_y - Balls[i].position_y);
+            if(pow(R*R,2) >= pow(distance_x, 2)+ pow(distance_y,2) && dot > 0) {
+                int temp_dx= Balls[i].dx;
+                Balls[i].dx = Balls[j].dx;
+                Balls[j].dx = temp_dx;
+                int temp_dy= Balls[i].dy;
+                Balls[i].dy = Balls[j].dy;
+                Balls[j].dy = temp_dy;
+                collision = true;
+            }
         }
 
     }
-    return false;
+    if(collision == 1)
+        return true;
+    else
+        return false;
 }
 
-void ball_machine(Adafruit_SSD1306* display_ptr){
+void ball_engine(Adafruit_SSD1306* display_ptr){//Handles ball position and direction logic
     
+    bool collision = ball_collision();
     for(int i = 0; i < NUM_OF_BALLS; i++){
-        if (Balls[i].position_x <= R || Balls[i].position_x >= SCREEN_W - 1 - R) Balls[i].dx = -Balls[i].dx;
-        if (Balls[i].position_y <= 10 + R || Balls[i].position_y >= SCREEN_H - 1 - R) Balls[i].dy = -Balls[i].dy;
+        //Checks if the ball has collided with the wall or another ball
+        //Pushes ball back into screen in case it leaves and stays trap in an edge
+        if (Balls[i].position_x <= R){
+            Balls[i].dx = abs(Balls[i].dx);
+            Balls[i].position_x = R+1;
+        }
+        if (Balls[i].position_x >= SCREEN_W - 1 - R){
+            Balls[i].dx = -abs(Balls[i].dx);
+            Balls[i].position_x = SCREEN_W - 1 - R;
+        }
+        if (Balls[i].position_y <= 10 + R){
+            Balls[i].dy = abs(Balls[i].dy);
+            Balls[i].position_y = 10 + R+1;
+        }
+        if (Balls[i].position_y >= SCREEN_H - 1 - R){
+            Balls[i].dy = -abs(Balls[i].dy);
+            Balls[i].position_y = SCREEN_H - 1 - R;
+        }
 
+        //Updates Ball Position
         records[i][records_index][0] = Balls[i].position_x;
         records[i][records_index][1] = Balls[i].position_y;
         Balls[i].position_x += Balls[i].dx;
